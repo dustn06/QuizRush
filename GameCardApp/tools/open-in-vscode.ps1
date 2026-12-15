@@ -3,10 +3,11 @@
 # =============================================================================
 
 $codeExe = "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe"
-$workspace = "C:\Users\thai\GameCardApp"
+$workspace = Split-Path -Parent $PSScriptRoot
 
 if (-not (Test-Path $codeExe)) {
-    $codeExe = (Get-Command code -ErrorAction SilentlyContinue)?.Source
+    $codeCommand = Get-Command code -ErrorAction SilentlyContinue
+    if ($codeCommand) { $codeExe = $codeCommand.Source }
 }
 if (-not $codeExe) {
     Write-Host "VS Code không tìm thấy." -ForegroundColor Red

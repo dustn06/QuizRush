@@ -10,14 +10,10 @@ requires "nim >= 2.0.0"
 requires "sdl2 >= 2.0.5"
 
 # Build flags chung
-switch("path",        "app-nim/src")
+switch("path",        "app-nim")
 switch("mm",          "orc")
 switch("threads",     "on")
 switch("nimcache",    "zig-out/nimcache")
-
-# Thư mục chứa gamecard_core.dll / libgamecard_core.so
-switch("passL", "-Lapp-nim")
-switch("passL", "-lgamecard_core")
 
 when defined(release):
   switch("opt",    "speed")
@@ -35,7 +31,6 @@ task build_core, "Build Zig core DLL before Nim":
 
 task run, "Build and run GameCardApp":
   exec "zig build core"
-  exec "nim c --opt:speed --mm:orc --threads:on --path:app-nim/src " &
-       "--passL:\"-Lapp-nim -lgamecard_core\" " &
+  exec "nim c --opt:speed --mm:orc --threads:on --path:app-nim " &
        "--out:zig-out/bin/gamecard.exe app-nim/src/main.nim"
   exec ".\\zig-out\\bin\\gamecard.exe"

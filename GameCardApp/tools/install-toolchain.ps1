@@ -8,7 +8,7 @@ param([switch]$SkipNim, [switch]$SkipZig, [switch]$Force)
 $ErrorActionPreference = "Stop"
 $ProgressPreference    = "SilentlyContinue"
 
-$ROOT  = "C:\Users\thai\GameCardApp"
+$ROOT  = Split-Path -Parent $PSScriptRoot
 $TOOLS = "$ROOT\tools"
 $BIN   = "$TOOLS\bin"
 New-Item -ItemType Directory -Force -Path $BIN | Out-Null
@@ -96,8 +96,9 @@ if (-not (Test-Path "$TTF_DIR\lib\x64\SDL2_ttf.lib") -or $Force) {
 
 $ttfRuntime = "$TTF_DIR\lib\x64\SDL2_ttf.dll"
 if (Test-Path $ttfRuntime) {
-    Copy-Item $ttfRuntime "$ROOT\zig-out\bin\SDL2_ttf.dll" -Force
-    Ok "SDL2_ttf.dll copied"
+    Get-ChildItem "$TTF_DIR\lib\x64" -Filter "*.dll" -File |
+        ForEach-Object { Copy-Item $_.FullName "$ROOT\zig-out\bin" -Force }
+    Ok "SDL2_ttf runtime DLLs copied"
 }
 
 # Copy luajit DLL
@@ -123,21 +124,34 @@ if (-not (Test-Path "$SQLITE_DIR\sqlite3.h") -or $Force) {
     }
     Remove-Item "$TOOLS\sqlite.zip" -ErrorAction SilentlyContinue
     Ok "SQLite3 amalgamation extracted"
+}
 
-    # Compile sqlite3.c → sqlite3.lib using MSVC nếu có
-    $cl = "C:\Program Files\Microsoft Visual Studio\18\Insiders\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\cl.exe"
-    if (Test-Path $cl) {
+if (-not (Test-Path "$SQLITE_DIR\sqlite3.lib") -or $Force) {
+    # Compile sqlite3.c → sqlite3.lib when run from a Visual Studio developer shell.
+    $cl = Get-Command cl -ErrorAction SilentlyContinue
+    $libTool = Get-Command lib -ErrorAction SilentlyContinue
+    if ($cl -and $libTool) {
         Log "Compiling sqlite3 with MSVC..."
         Push-Location $SQLITE_DIR
-        & $cl /c /O2 /nologo sqlite3.c /Fosqlite3.obj 2>&1 | Out-Null
-        $lib_tool = $cl.Replace("cl.exe", "lib.exe")
-        & $lib_tool /nologo /OUT:sqlite3.lib sqlite3.obj 2>&1 | Out-Null
-        Pop-Location
+        try {
+            & $cl.Source /c /O2 /nologo sqlite3.c /Fosqlite3.obj
+            if ($LASTEXITCODE -ne 0) { throw "sqlite3.c compilation failed" }
+            & $libTool.Source /nologo /OUT:sqlite3.lib sqlite3.obj
+            if ($LASTEXITCODE -ne 0) { throw "sqlite3.lib creation failed" }
+        } finally {
+            Pop-Location
+        }
         Ok "sqlite3.lib compiled"
     } else {
-        Warn "MSVC not found — sqlite3.lib not compiled. Zig will use system SQLite or you need to provide sqlite3.lib manually."
+        Warn "MSVC not found in PATH — sqlite3.lib not compiled. Run from Developer PowerShell or provide SQLite development files."
     }
 } else { Ok "SQLite3 already present" }
+
+# ── STB headers required by the Zig asset module ──────────────────────────────
+$VENDOR = "$ROOT\core-zig\vendor"
+New-Item -ItemType Directory -Force -Path $VENDOR | Out-Null
+Download "https://raw.githubusercontent.com/nothings/stb/master/stb_image.h" "$VENDOR\stb_image.h"
+Download "https://raw.githubusercontent.com/nothings/stb/master/stb_image_write.h" "$VENDOR\stb_image_write.h"
 
 # ── 7. Download a free font (Noto Sans) ───────────────────────────────────────
 $FONT_DIR = "$ROOT\assets\fonts"
@@ -150,7 +164,8 @@ if (-not (Test-Path "$FONT_DIR\NotoSans-Regular.ttf") -or $Force) {
 # ── 8. Nimble packages ────────────────────────────────────────────────────────
 $nimble = "$TOOLS\nim\toolchains\nim-2.2.0\bin\nimble.exe"
 if (-not (Test-Path $nimble)) {
-    $nimble = (Get-Command nimble -ErrorAction SilentlyContinue)?.Source
+    $nimbleCommand = Get-Command nimble -ErrorAction SilentlyContinue
+    $nimble = if ($nimbleCommand) { $nimbleCommand.Source } else { $null }
 }
 if ($nimble) {
     Log "Installing Nimble packages..."
@@ -160,26 +175,36 @@ if ($nimble) {
     }
 }
 
-# ── 9. Configure Nim MSVC passthrough ─────────────────────────────────────────
-$VS_ROOT  = "C:\Program Files\Microsoft Visual Studio\18\Insiders"
-$MSVC_VER = "14.52.37025"
-$WIN_SDK  = "10.0.26100.0"
+# ── 9. Configure Nim compiler paths from the installed Visual Studio ──────────
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vsInstall = if (Test-Path $vswhere) {
+    & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+}
+$VS_ROOT = if ($vsInstall) { $vsInstall.Trim() }
+$msvcDir = if ($VS_ROOT) {
+    Get-ChildItem "$VS_ROOT\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending | Select-Object -First 1
+}
+$sdkInclude = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory -ErrorAction SilentlyContinue |
+    Sort-Object Name -Descending | Select-Object -First 1
+$sdkLib = if ($sdkInclude) { Join-Path $sdkInclude.FullName "Lib" }
 $nimCfgDir = "$TOOLS\nim\toolchains\nim-2.2.0\config"
 if (-not (Test-Path $nimCfgDir)) { New-Item -ItemType Directory -Force -Path $nimCfgDir | Out-Null }
 
-$nimCfg = @"
+$nimCfg = if ($VS_ROOT -and $msvcDir -and $sdkInclude -and (Test-Path "$sdkLib\ucrt\x64")) {
+@"
 # Nim compiler config — tự động tạo bởi install-toolchain.ps1
 
 @if vcc:
-  vcc.exe = r"$VS_ROOT\VC\Tools\MSVC\$MSVC_VER\bin\Hostx64\x64\cl.exe"
-  vcc.linkerexe = r"$VS_ROOT\VC\Tools\MSVC\$MSVC_VER\bin\Hostx64\x64\link.exe"
+  vcc.exe = r"$($msvcDir.FullName)\bin\Hostx64\x64\cl.exe"
+  vcc.linkerexe = r"$($msvcDir.FullName)\bin\Hostx64\x64\link.exe"
   vcc.options.always = "/nologo /EHsc"
-  passC = "/I\"$VS_ROOT\VC\Tools\MSVC\$MSVC_VER\include\""
-  passC = "/I\"C:\Program Files (x86)\Windows Kits\10\Include\$WIN_SDK\ucrt\""
-  passC = "/I\"C:\Program Files (x86)\Windows Kits\10\Include\$WIN_SDK\um\""
-  passL = "/LIBPATH:\"$VS_ROOT\VC\Tools\MSVC\$MSVC_VER\lib\x64\""
-  passL = "/LIBPATH:\"C:\Program Files (x86)\Windows Kits\10\Lib\$WIN_SDK\ucrt\x64\""
-  passL = "/LIBPATH:\"C:\Program Files (x86)\Windows Kits\10\Lib\$WIN_SDK\um\x64\""
+  passC = "/I\"$($msvcDir.FullName)\include\""
+  passC = "/I\"$($sdkInclude.FullName)\ucrt\""
+  passC = "/I\"$($sdkInclude.FullName)\um\""
+  passL = "/LIBPATH:\"$($msvcDir.FullName)\lib\x64\""
+  passL = "/LIBPATH:\"$sdkLib\ucrt\x64\""
+  passL = "/LIBPATH:\"$sdkLib\um\x64\""
   passL = "/LIBPATH:\"$TOOLS\sdl2\lib\x64\""
   passL = "/LIBPATH:\"$TOOLS\sdl2_ttf\lib\x64\""
   passL = "/LIBPATH:\"$TOOLS\sqlite3\""
@@ -191,8 +216,13 @@ $nimCfg = @"
   passL = "-L\"$TOOLS\sdl2_ttf\lib\x64\""
 @end
 "@
-Set-Content "$nimCfgDir\nim.cfg" $nimCfg -Encoding UTF8
-Ok "Nim compiler config written"
+}
+if ($nimCfg) {
+    Set-Content "$nimCfgDir\nim.cfg" $nimCfg -Encoding UTF8
+    Ok "Nim compiler config written"
+} else {
+    Warn "Visual Studio C++ Build Tools or Windows SDK not found; configure a C compiler before building."
+}
 
 # ── 10. Update PATH ───────────────────────────────────────────────────────────
 $ZIG_DIR2 = "$TOOLS\zig-0.13.0"
@@ -217,5 +247,5 @@ try { $v = & "$NIM_BIN\nim.exe" --version 2>&1 | Select-Object -First 1; Ok $v }
 Write-Host ""
 Write-Host "Bước tiếp theo:" -ForegroundColor Yellow
 Write-Host "  1. Mở PowerShell mới (để PATH có hiệu lực)"
-Write-Host "  2. cd C:\Users\thai\GameCardApp"
+Write-Host "  2. cd <đường-dẫn>\QuizRush\GameCardApp"
 Write-Host "  3. .\tools\build-and-run.ps1"
