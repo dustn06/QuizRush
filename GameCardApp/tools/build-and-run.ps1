@@ -9,7 +9,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$ROOT = "C:\Users\thai\GameCardApp"
+$ROOT = Split-Path -Parent $PSScriptRoot
+$OUT = Join-Path $ROOT "zig-out\bin"
 Set-Location $ROOT
 
 function Log($msg)  { Write-Host "[BUILD] $msg" -ForegroundColor Cyan }
@@ -17,42 +18,38 @@ function Ok($msg)   { Write-Host "[  OK ] $msg" -ForegroundColor Green }
 function Fail($msg) { Write-Host "[ ERR ] $msg" -ForegroundColor Red; exit 1 }
 
 # ── Kiểm tra toolchain ────────────────────────────────────────────────────────
-Log "Checking toolchain..."
-$zig = Get-Command zig -ErrorAction SilentlyContinue
-$nim = Get-Command nim -ErrorAction SilentlyContinue
-if (-not $zig) { Fail "Zig not found. Run: .\tools\install-toolchain.ps1" }
-if (-not $nim -and -not $RunOnly) { Fail "Nim not found. Run: .\tools\install-toolchain.ps1" }
-Ok "zig $(zig version)  |  nim $(nim --version 2>&1 | Select-Object -First 1)"
-
-# ── SDL2 DLL check ────────────────────────────────────────────────────────────
-$sdlDll = "zig-out\bin\SDL2.dll"
-if (-not (Test-Path $sdlDll)) {
-    Log "Looking for SDL2.dll..."
-    $found = Get-ChildItem "$ROOT\tools" -Recurse -Filter "SDL2.dll" -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -like "*x64*" } | Select-Object -First 1
-    if ($found) {
-        New-Item -ItemType Directory -Force -Path "zig-out\bin" | Out-Null
-        Copy-Item $found.FullName "zig-out\bin\SDL2.dll" -Force
-        Ok "SDL2.dll copied"
-    } else {
-        Write-Host "[ WARN ] SDL2.dll not found in tools\. Download SDL2 runtime and place in zig-out\bin\" -ForegroundColor Yellow
-    }
+if (-not $RunOnly) {
+    Log "Checking toolchain..."
+    $zig = Get-Command zig -ErrorAction SilentlyContinue
+    $nim = Get-Command nim -ErrorAction SilentlyContinue
+    if (-not $zig) { Fail "Zig not found. Run: .\tools\install-toolchain.ps1" }
+    if (-not $nim) { Fail "Nim not found. Run: .\tools\install-toolchain.ps1" }
+    Ok "zig $(zig version)  |  nim $(nim --version 2>&1 | Select-Object -First 1)"
 }
 
-# LuaJIT DLL
-$luaDll = "zig-out\bin\lua51.dll"
-if (-not (Test-Path $luaDll)) {
-    $found = Get-ChildItem "$ROOT\tools" -Recurse -Filter "lua51.dll" -ErrorAction SilentlyContinue |
+New-Item -ItemType Directory -Force -Path $OUT | Out-Null
+
+function Copy-RuntimeDll([string]$Name) {
+    $destination = Join-Path $OUT $Name
+    if (Test-Path $destination) { return }
+
+    $found = Get-ChildItem (Join-Path $ROOT "tools") -Recurse -File -Filter $Name -ErrorAction SilentlyContinue |
         Select-Object -First 1
-    if ($found) { Copy-Item $found.FullName $luaDll -Force; Ok "lua51.dll copied" }
+    if (-not $found) { Fail "$Name not found. Run: .\tools\install-toolchain.ps1" }
+    Copy-Item $found.FullName $destination -Force
+    Ok "$Name copied"
 }
+
+Copy-RuntimeDll "SDL2.dll"
+Copy-RuntimeDll "SDL2_ttf.dll"
+Copy-RuntimeDll "lua51.dll"
 
 if ($RunOnly) {
-    $exe = if ($Mode -eq "release") "zig-out\bin\gamecard.exe" else "zig-out\bin\gamecard_debug.exe"
-    if (-not (Test-Path $exe)) { Fail "Exe not found: $exe  — Run without -RunOnly first" }
+    $exe = if ($Mode -eq "release") "gamecard.exe" else "gamecard_debug.exe"
+    $exePath = Join-Path $OUT $exe
+    if (-not (Test-Path $exePath)) { Fail "Exe not found: $exePath — Run without -RunOnly first" }
     Log "Launching $exe..."
-    Set-Location "zig-out\bin"
-    & ".\$(Split-Path $exe -Leaf)"
+    & $exePath
     exit
 }
 
@@ -65,11 +62,15 @@ if (-not $RunOnly) {
     }
     Ok "gamecard_core.dll built"
 
-    # Copy DLL cho Nim linker và runtime
-    New-Item -ItemType Directory -Force -Path "zig-out\bin" | Out-Null
-    Copy-Item "zig-out\lib\gamecard_core.dll" "zig-out\bin\gamecard_core.dll" -Force -ErrorAction SilentlyContinue
-    Copy-Item "zig-out\lib\gamecard_core.dll" "app-nim\gamecard_core.dll"     -Force -ErrorAction SilentlyContinue
-    Ok "DLL copied to output dirs"
+    $coreDll = Get-ChildItem (Join-Path $ROOT "zig-out") -Recurse -File -Filter "gamecard_core.dll" |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if (-not $coreDll) { Fail "Zig build succeeded but gamecard_core.dll was not found under zig-out\" }
+    $outputDll = Join-Path $OUT "gamecard_core.dll"
+    if ($coreDll.FullName -ne $outputDll) {
+        Copy-Item $coreDll.FullName $outputDll -Force
+    }
+    Ok "gamecard_core.dll installed to zig-out/bin"
 }
 
 if ($CoreOnly) { Ok "Core built. Done."; exit }
@@ -81,9 +82,7 @@ $nimFlags = @(
     "c",
     "--mm:orc",
     "--threads:on",
-    "--path:app-nim/src",
-    "--passL:-Lapp-nim",
-    "--passL:-lgamecard_core"
+    "--path:app-nim"
 )
 
 if ($Mode -eq "release") {
@@ -114,5 +113,4 @@ Write-Host "  Mode: $Mode" -ForegroundColor Magenta
 Write-Host "════════════════════════════════════════" -ForegroundColor Magenta
 Write-Host ""
 
-Set-Location "$ROOT\zig-out\bin"
-& ".\$exe"
+& (Join-Path $OUT $exe)

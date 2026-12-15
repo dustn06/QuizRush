@@ -19,14 +19,10 @@ pub fn build(b: *std.Build) void {
     core_lib.linkSystemLibrary("sqlite3");
     core_lib.linkLibC();
     core_lib.addIncludePath(b.path("core-zig/vendor"));
-    b.installArtifact(core_lib);
-
-    // ── 2. Copy DLL vào app-nim để Nim link được ──────────────────────────────
-    const copy_dll = b.addInstallFile(
-        core_lib.getEmittedBin(),
-        "../app-nim/gamecard_core.dll",
-    );
-    copy_dll.step.dependOn(&core_lib.step);
+    core_lib.addIncludePath(b.path("tools/sqlite3"));
+    core_lib.addLibraryPath(b.path("tools/sqlite3"));
+    const install_core = b.addInstallArtifact(core_lib, .{});
+    b.getInstallStep().dependOn(&install_core.step);
 
     // ── 3. Nim build step ─────────────────────────────────────────────────────
     const nim_debug = b.addSystemCommand(&.{
@@ -36,12 +32,12 @@ pub fn build(b: *std.Build) void {
         "--stackTrace:on",
         "--mm:orc",
         "--threads:on",
-        "--path:app-nim/src",
+        "--path:app-nim",
         "--nimcache:zig-out/nimcache/debug",
         "--out:zig-out/bin/gamecard_debug.exe",
         "app-nim/src/main.nim",
     });
-    nim_debug.step.dependOn(&copy_dll.step);
+    nim_debug.step.dependOn(&install_core.step);
 
     const nim_release = b.addSystemCommand(&.{
         "nim", "c",
@@ -49,12 +45,12 @@ pub fn build(b: *std.Build) void {
         "--define:release",
         "--mm:orc",
         "--threads:on",
-        "--path:app-nim/src",
+        "--path:app-nim",
         "--nimcache:zig-out/nimcache/release",
         "--out:zig-out/bin/gamecard.exe",
         "app-nim/src/main.nim",
     });
-    nim_release.step.dependOn(&copy_dll.step);
+    nim_release.step.dependOn(&install_core.step);
 
     // ── Steps ─────────────────────────────────────────────────────────────────
     const debug_step = b.step("debug", "Build debug executable (Nim+gcc)");
@@ -65,8 +61,7 @@ pub fn build(b: *std.Build) void {
 
     // Default: build core lib only (Nim cần toolchain riêng)
     const default_step = b.step("core", "Build Zig core DLL only");
-    default_step.dependOn(&core_lib.step);
-    b.getInstallStep().dependOn(&core_lib.step);
+    default_step.dependOn(&install_core.step);
 
     // ── Zig core unit tests ───────────────────────────────────────────────────
     const core_tests = b.addTest(.{
@@ -76,6 +71,8 @@ pub fn build(b: *std.Build) void {
     });
     core_tests.linkSystemLibrary("sqlite3");
     core_tests.linkLibC();
+    core_tests.addIncludePath(b.path("tools/sqlite3"));
+    core_tests.addLibraryPath(b.path("tools/sqlite3"));
     const run_tests = b.addRunArtifact(core_tests);
     const test_step = b.step("test", "Run Zig core unit tests");
     test_step.dependOn(&run_tests.step);

@@ -36,4 +36,4 @@ foreach ($ext in $extensions) {
 
 Write-Host ""
 Write-Host "Xong! Mở workspace:" -ForegroundColor Green
-Write-Host "  code C:\Users\thai\GameCardApp" -ForegroundColor Yellow
+Write-Host "  code $((Split-Path -Parent $PSScriptRoot))" -ForegroundColor Yellow

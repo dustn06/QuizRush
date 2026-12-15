@@ -101,33 +101,23 @@ GameCardApp/
 ### Bước 1 — Cài toolchain
 
 ```powershell
-cd C:\Users\thai\GameCardApp
-powershell -ExecutionPolicy Bypass -File tools\install-toolchain.ps1
+cd <đường-dẫn>\QuizRush\GameCardApp
+powershell -ExecutionPolicy Bypass -File .\tools\install-toolchain.ps1
 ```
 
 Tự động cài: Zig 0.13 · Nim 2.2 · LuaJIT 2.1 · SDL2 2.30 · SDL2_ttf 2.22 · SQLite3 · font NotoSans
 
-### Bước 2 — STB headers (cần 1 lần)
+### Bước 2 — Build & chạy
 
 ```powershell
-# Tải 2 file header vào core-zig/vendor/
-Invoke-WebRequest "https://raw.githubusercontent.com/nothings/stb/master/stb_image.h" -OutFile "core-zig\vendor\stb_image.h"
-Invoke-WebRequest "https://raw.githubusercontent.com/nothings/stb/master/stb_image_write.h" -OutFile "core-zig\vendor\stb_image_write.h"
-```
-
-### Bước 3 — Build & chạy
-
-```powershell
-# Mở PowerShell mới (để PATH có hiệu lực) rồi:
+# Mở PowerShell mới sau khi cài toolchain:
 .\tools\build-and-run.ps1
 
-# Hoặc từng bước:
-zig build core                                          # Build Zig DLL
-nim c --mm:orc --threads:on --path:app-nim/src `
-  --passL:"-Lapp-nim -lgamecard_core" `
-  --out:zig-out/bin/gamecard.exe app-nim/src/main.nim   # Build Nim exe
-.\zig-out\bin\gamecard.exe                              # Chạy
+# Chạy lại app mà không build:
+.\tools\build-and-run.ps1 -RunOnly
 ```
+
+Các script xác định thư mục project từ vị trí script; không cần sửa đường dẫn theo tên user hoặc ổ đĩa.
 
 ---
 

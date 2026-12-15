@@ -2,12 +2,22 @@
 # open-in-vs.ps1 — Mở GameCardApp trong Visual Studio 18 Insiders
 # =============================================================================
 
-$devenv  = "C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\IDE\devenv.exe"
-$sln     = "C:\Users\thai\GameCardApp\GameCardApp.sln"
-$folder  = "C:\Users\thai\GameCardApp"
+$folder  = Split-Path -Parent $PSScriptRoot
+$sln     = Join-Path $folder "GameCardApp.sln"
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vsInstall = if (Test-Path $vswhere) {
+    & $vswhere -latest -products '*' -property installationPath
+}
+$devenv = if ($vsInstall) {
+    Join-Path $vsInstall.Trim() "Common7\IDE\devenv.exe"
+}
+if (-not (Test-Path $devenv)) {
+    $devenvCommand = Get-Command devenv -ErrorAction SilentlyContinue
+    if ($devenvCommand) { $devenv = $devenvCommand.Source }
+}
 
 if (-not (Test-Path $devenv)) {
-    Write-Host "Không tìm thấy Visual Studio tại: $devenv" -ForegroundColor Red
+    Write-Host "Không tìm thấy Visual Studio. Cài Visual Studio hoặc thêm devenv.exe vào PATH." -ForegroundColor Red
     exit 1
 }
 
