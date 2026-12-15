@@ -1,0 +1,88 @@
+{
+  "id": "deck_trivia_01",
+  "name": "Kiến thức tổng hợp",
+  "description": "Bộ câu hỏi kiến thức chung cho sự kiện nội bộ",
+  "author": "Ban tổ chức",
+  "cards": [
+    {
+      "id": "c001",
+      "question": "Thủ đô của Việt Nam là gì?",
+      "answer": "Hà Nội",
+      "category": "Địa lý",
+      "difficulty": 1,
+      "hints": ["Nằm ở miền Bắc", "Có Hồ Hoàn Kiếm"]
+    },
+    {
+      "id": "c002",
+      "question": "Ngôn ngữ lập trình nào được Linus Torvalds tạo ra để quản lý phiên bản cho Linux kernel?",
+      "answer": "Git",
+      "category": "Công nghệ",
+      "difficulty": 3,
+      "hints": ["Phát hành năm 2005", "Hệ thống phân tán"]
+    },
+    {
+      "id": "c003",
+      "question": "Năm nào Việt Nam thống nhất đất nước?",
+      "answer": "1975",
+      "category": "Lịch sử",
+      "difficulty": 2,
+      "hints": []
+    },
+    {
+      "id": "c004",
+      "question": "Công thức tính chu vi hình tròn với bán kính r là gì?",
+      "answer": "C = 2πr",
+      "category": "Toán học",
+      "difficulty": 2,
+      "hints": ["Liên quan đến số Pi"]
+    },
+    {
+      "id": "c005",
+      "question": "Trong kiến trúc vi xử lý, 'pipeline stall' xảy ra khi nào?",
+      "answer": "Khi một lệnh phải chờ kết quả của lệnh trước (data hazard), hoặc khi dự đoán rẽ nhánh sai (control hazard)",
+      "category": "Công nghệ",
+      "difficulty": 5,
+      "hints": ["Liên quan đến hazard", "Processor optimization"]
+    },
+    {
+      "id": "c006",
+      "question": "Loài động vật nào là biểu tượng quốc gia của Úc?",
+      "answer": "Kangaroo (và Emu)",
+      "category": "Tự nhiên",
+      "difficulty": 2,
+      "hints": ["Xuất hiện trên quốc huy"]
+    },
+    {
+      "id": "c007",
+      "question": "Sông dài nhất thế giới là sông nào?",
+      "answer": "Sông Nile (châu Phi, ~6.650 km)",
+      "category": "Địa lý",
+      "difficulty": 2,
+      "hints": ["Chảy qua Ai Cập", "Có tranh cãi với sông Amazon"]
+    },
+    {
+      "id": "c008",
+      "question": "Trong lập trình Zig, từ khóa nào dùng để khai báo hàm export với C ABI?",
+      "answer": "export fn",
+      "category": "Lập trình",
+      "difficulty": 4,
+      "hints": ["Khác với 'pub fn'", "Dùng khi muốn gọi từ C hoặc Nim"]
+    },
+    {
+      "id": "c009",
+      "question": "AI nổi tiếng nào do OpenAI phát triển và ra mắt cuối năm 2022?",
+      "answer": "ChatGPT (GPT-3.5)",
+      "category": "Công nghệ",
+      "difficulty": 1,
+      "hints": []
+    },
+    {
+      "id": "c010",
+      "question": "Đây là thẻ Bí ẩn! Nêu tên 3 loại sóng điện từ có bước sóng ngắn hơn ánh sáng khả kiến.",
+      "answer": "Tia cực tím (UV), Tia X (X-ray), Tia gamma",
+      "category": "Bí ẩn",
+      "difficulty": 4,
+      "hints": ["Liên quan đến phổ điện từ", "Dùng trong y tế và thiên văn"]
+    }
+  ]
+}

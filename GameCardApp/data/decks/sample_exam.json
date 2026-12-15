@@ -1,0 +1,156 @@
+{
+  "id": "deck_sample_exam_01",
+  "owner_id": "user_demo",
+  "title": "Kiểm tra Lập trình Cơ bản",
+  "description": "Bài kiểm tra nghiêm túc 10 câu về lập trình cơ bản. Không hiển thị đáp án trong lúc làm bài. Trả lời sai bị trừ điểm. Thời gian toàn bài: 20 phút.",
+  "cover_image": "assets/images/covers/exam.png",
+  "category": "Kiểm tra",
+  "tags": ["kiểm tra", "lập trình", "cơ bản", "nghiêm túc"],
+  "lua_script": "strict_exam",
+  "created_at": "2026-12-14T08:00:00Z",
+  "is_public": true,
+  "exam_config": {
+    "total_time_limit_secs": 1200,
+    "pass_threshold_pct": 60,
+    "show_answers_after_submit": true,
+    "randomize_order": false,
+    "penalty_per_wrong_pct": 25
+  },
+  "questions": [
+    {
+      "id": "eq001",
+      "type": "mcq",
+      "content": "Trong Java, từ khóa nào được dùng để ngăn một class bị kế thừa?",
+      "options": ["static", "private", "final", "abstract"],
+      "correct_answer": "final",
+      "explanation": "Từ khóa 'final' khi đặt trước class sẽ ngăn bất kỳ class nào kế thừa nó. Ví dụ: final class String.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 0
+    },
+    {
+      "id": "eq002",
+      "type": "mcq",
+      "content": "Hàm đệ quy (recursive function) bắt buộc phải có điều kiện gì để không bị vòng lặp vô hạn?",
+      "options": [
+        "Phải có biến đếm vòng lặp",
+        "Phải có base case (trường hợp cơ sở) để dừng đệ quy",
+        "Phải gọi chính nó ít nhất 2 lần",
+        "Phải sử dụng vòng lặp while bên trong"
+      ],
+      "correct_answer": "Phải có base case (trường hợp cơ sở) để dừng đệ quy",
+      "explanation": "Base case là điều kiện kết thúc đệ quy. Thiếu base case hoặc base case không bao giờ đạt tới sẽ gây Stack Overflow.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 1
+    },
+    {
+      "id": "eq003",
+      "type": "mcq",
+      "content": "Độ phức tạp không gian (space complexity) của thuật toán Bubble Sort là bao nhiêu?",
+      "options": ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
+      "correct_answer": "O(1)",
+      "explanation": "Bubble Sort là in-place algorithm, chỉ cần O(1) không gian bổ sung (một biến tạm để hoán đổi), không phụ thuộc kích thước mảng.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 4,
+      "order_idx": 2
+    },
+    {
+      "id": "eq004",
+      "type": "true_false",
+      "content": "Trong cơ sở dữ liệu quan hệ, một khóa ngoại (foreign key) phải tham chiếu đến khóa chính (primary key) của bảng khác.",
+      "options": ["Đúng", "Sai"],
+      "correct_answer": "Đúng",
+      "explanation": "Foreign key tạo liên kết giữa hai bảng bằng cách tham chiếu đến primary key (hoặc unique key) của bảng khác, đảm bảo toàn vẹn tham chiếu.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 2,
+      "order_idx": 3
+    },
+    {
+      "id": "eq005",
+      "type": "mcq",
+      "content": "Trong lập trình hướng đối tượng, 'Encapsulation' (đóng gói) có nghĩa là gì?",
+      "options": [
+        "Một class có thể kế thừa từ nhiều class cha",
+        "Ẩn giấu dữ liệu và chỉ cho phép truy cập qua các phương thức được định nghĩa",
+        "Một phương thức có thể hoạt động khác nhau tùy theo kiểu đối tượng",
+        "Tạo ra các class trừu tượng không thể khởi tạo"
+      ],
+      "correct_answer": "Ẩn giấu dữ liệu và chỉ cho phép truy cập qua các phương thức được định nghĩa",
+      "explanation": "Encapsulation gói dữ liệu và phương thức vào một đơn vị (class), che giấu chi tiết cài đặt bên trong và chỉ lộ ra interface cần thiết.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 4
+    },
+    {
+      "id": "eq006",
+      "type": "mcq",
+      "content": "Trong hệ cơ số 16 (hexadecimal), giá trị thập phân 255 được biểu diễn là gì?",
+      "options": ["EE", "FF", "F0", "FE"],
+      "correct_answer": "FF",
+      "explanation": "255 = 15×16 + 15 = FF trong hệ hex. F = 15 trong hệ thập lục phân.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 5
+    },
+    {
+      "id": "eq007",
+      "type": "mcq",
+      "content": "Điểm khác biệt chính giữa TCP và UDP là gì?",
+      "options": [
+        "TCP nhanh hơn UDP trong mọi trường hợp",
+        "TCP đảm bảo giao nhận dữ liệu (reliable), UDP thì không",
+        "UDP dùng được với IP, TCP thì không",
+        "TCP chỉ dùng cho mạng LAN"
+      ],
+      "correct_answer": "TCP đảm bảo giao nhận dữ liệu (reliable), UDP thì không",
+      "explanation": "TCP có cơ chế handshake, ACK và retransmit để đảm bảo dữ liệu đến đích đầy đủ và đúng thứ tự. UDP nhanh hơn nhưng không đảm bảo.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 6
+    },
+    {
+      "id": "eq008",
+      "type": "true_false",
+      "content": "Một binary search tree (BST) luôn có chiều cao O(log n) với n phần tử.",
+      "options": ["Đúng", "Sai"],
+      "correct_answer": "Sai",
+      "explanation": "BST không tự cân bằng có thể suy biến thành danh sách liên kết (chiều cao O(n)) khi thêm phần tử theo thứ tự sắp xếp. Chỉ Balanced BST (AVL, Red-Black) mới đảm bảo O(log n).",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 4,
+      "order_idx": 7
+    },
+    {
+      "id": "eq009",
+      "type": "mcq",
+      "content": "Trong Docker, lệnh nào dùng để xem danh sách các container đang chạy?",
+      "options": ["docker list", "docker ps", "docker show", "docker containers"],
+      "correct_answer": "docker ps",
+      "explanation": "docker ps liệt kê các container đang chạy. docker ps -a liệt kê tất cả container kể cả đã dừng.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 2,
+      "order_idx": 8
+    },
+    {
+      "id": "eq010",
+      "type": "mcq",
+      "content": "Trong JavaScript, kết quả của biểu thức '0 == false' là gì?",
+      "options": ["true", "false", "undefined", "TypeError"],
+      "correct_answer": "true",
+      "explanation": "JavaScript dùng type coercion khi so sánh ==. false được chuyển thành 0, nên 0 == false là true. Dùng === để so sánh nghiêm ngặt: 0 === false là false.",
+      "points": 10,
+      "time_limit": null,
+      "difficulty": 3,
+      "order_idx": 9
+    }
+  ]
+}

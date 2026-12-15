@@ -1,0 +1,48 @@
+{
+  "id": "deck_event_01",
+  "name": "Thẻ sự kiện nội bộ",
+  "description": "Thẻ hoạt động team-building cho sự kiện công ty",
+  "author": "HR Team",
+  "cards": [
+    {
+      "id": "e001",
+      "question": "Thử thách: Cả đội phải đứng thành một vòng tròn và truyền bóng qua vai mà không dùng tay trong 30 giây.",
+      "answer": "Hoàn thành thử thách → +20 điểm, thất bại → +5 điểm vì đã cố gắng!",
+      "category": "Thử thách",
+      "difficulty": 3,
+      "hints": []
+    },
+    {
+      "id": "e002",
+      "question": "Chọn đội! Đội bạn chọn một đội khác để trả lời câu hỏi thay thế. Nếu họ đúng, cả hai đội +5 điểm.",
+      "answer": "Đây là thẻ hợp tác.",
+      "category": "Chọn đội",
+      "difficulty": 1,
+      "hints": []
+    },
+    {
+      "id": "e003",
+      "question": "Mini-game: Đội nào vỗ tay đúng nhịp bài hát 'Happy Birthday' nhanh nhất và chính xác nhất?",
+      "answer": "MC tự quyết định dựa trên phản ứng khán giả",
+      "category": "Mini-game",
+      "difficulty": 2,
+      "hints": []
+    },
+    {
+      "id": "e004",
+      "question": "BOSS CARD 👑 (Chỉ mở từ vòng 3): Giải câu đố: 'Tôi có thành phố nhưng không có nhà, có núi nhưng không có cây, có nước nhưng không có cá. Tôi là gì?'",
+      "answer": "Bản đồ",
+      "category": "Boss",
+      "difficulty": 5,
+      "hints": ["Người ta dùng tôi để tìm đường", "Tôi phẳng và có tỉ lệ"]
+    },
+    {
+      "id": "e005",
+      "question": "Điểm đôi x2! 🎯 Câu hỏi tốc độ: Kể tên 5 quốc gia Đông Nam Á trong 10 giây!",
+      "answer": "Việt Nam, Thái Lan, Indonesia, Malaysia, Philippines, Singapore, Myanmar, Campuchia, Lào, Brunei, Timor-Leste (chỉ cần 5)",
+      "category": "Tốc độ",
+      "difficulty": 3,
+      "hints": []
+    }
+  ]
+}

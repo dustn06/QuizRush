@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-14T08:00:00Z",
+  "items": [
+    {
+      "id": "theme_dark",
+      "name": "Dark Mode",
+      "description": "Giao diện tối nhẹ mắt, phù hợp dùng ban đêm hoặc trong phòng thiếu sáng.",
+      "item_type": "theme",
+      "price": 0,
+      "is_default": true,
+      "preview_image": "assets/images/shop/theme_dark_preview.png",
+      "min_level": 1,
+      "tags": ["tối", "classic", "miễn phí"]
+    },
+    {
+      "id": "theme_midnight",
+      "name": "Midnight Blue",
+      "description": "Giao diện xanh đậm mang phong cách đêm khuya. Hiệu ứng gradient tím-xanh.",
+      "item_type": "theme",
+      "price": 80,
+      "is_default": false,
+      "preview_image": "assets/images/shop/theme_midnight_preview.png",
+      "min_level": 2,
+      "tags": ["xanh", "đêm", "gradient"]
+    },
+    {
+      "id": "theme_neon",
+      "name": "Neon City",
+      "description": "Giao diện neon sáng chói với màu hồng và xanh lá, lấy cảm hứng từ cyberpunk.",
+      "item_type": "theme",
+      "price": 120,
+      "is_default": false,
+      "preview_image": "assets/images/shop/theme_neon_preview.png",
+      "min_level": 4,
+      "tags": ["neon", "cyberpunk", "hồng"]
+    },
+    {
+      "id": "theme_sakura",
+      "name": "Sakura Spring",
+      "description": "Giao diện hoa anh đào nhẹ nhàng, tông màu hồng pastel ấm áp.",
+      "item_type": "theme",
+      "price": 100,
+      "is_default": false,
+      "preview_image": "assets/images/shop/theme_sakura_preview.png",
+      "min_level": 3,
+      "tags": ["hoa", "nhẹ nhàng", "pastel", "mùa xuân"]
+    },
+    {
+      "id": "sound_classic",
+      "name": "Classic Beeps",
+      "description": "Âm thanh retro 8-bit đơn giản, nhẹ nhàng. Gói âm thanh mặc định.",
+      "item_type": "sound",
+      "price": 0,
+      "is_default": true,
+      "preview_sound": "assets/sounds/classic_preview.mp3",
+      "min_level": 1,
+      "tags": ["retro", "8-bit", "miễn phí"]
+    },
+    {
+      "id": "sound_arcade",
+      "name": "Arcade Rush",
+      "description": "Âm thanh sôi động arcade với nhạc nền và hiệu ứng vui tươi, năng động.",
+      "item_type": "sound",
+      "price": 70,
+      "is_default": false,
+      "preview_sound": "assets/sounds/arcade_preview.mp3",
+      "min_level": 2,
+      "tags": ["arcade", "sôi động", "nhạc nền"]
+    },
+    {
+      "id": "sound_chill",
+      "name": "Chill Lo-fi",
+      "description": "Nhạc nền lo-fi nhẹ nhàng, giúp tập trung khi làm bài kiểm tra hoặc quiz.",
+      "item_type": "sound",
+      "price": 70,
+      "is_default": false,
+      "preview_sound": "assets/sounds/chill_preview.mp3",
+      "min_level": 2,
+      "tags": ["lo-fi", "nhẹ nhàng", "tập trung"]
+    },
+    {
+      "id": "badge_newcomer",
+      "name": "Người Mới",
+      "description": "Huy hiệu dành cho người dùng mới. Đơn giản nhưng đánh dấu khởi đầu hành trình.",
+      "item_type": "badge",
+      "price": 0,
+      "is_default": true,
+      "badge_image": "assets/images/badges/newcomer.png",
+      "min_level": 1,
+      "rarity": "common",
+      "tags": ["người mới", "miễn phí", "common"]
+    },
+    {
+      "id": "badge_scholar",
+      "name": "Học Giả",
+      "description": "Dành cho người đạt ≥80% chính xác trong 10 bài quiz liên tiếp.",
+      "item_type": "badge",
+      "price": 150,
+      "is_default": false,
+      "badge_image": "assets/images/badges/scholar.png",
+      "min_level": 3,
+      "rarity": "rare",
+      "tags": ["học tập", "rare", "thành tích"]
+    },
+    {
+      "id": "badge_speedster",
+      "name": "Thần Tốc",
+      "description": "Huy hiệu cho người đạt tốc độ trả lời trung bình dưới 5 giây trong 1 bài.",
+      "item_type": "badge",
+      "price": 120,
+      "is_default": false,
+      "badge_image": "assets/images/badges/speedster.png",
+      "min_level": 2,
+      "rarity": "uncommon",
+      "tags": ["tốc độ", "uncommon"]
+    },
+    {
+      "id": "avatar_default",
+      "name": "Avatar Mặc Định",
+      "description": "Avatar hình người dùng mặc định cho tài khoản mới.",
+      "item_type": "avatar",
+      "price": 0,
+      "is_default": true,
+      "avatar_image": "assets/images/avatars/default.png",
+      "min_level": 1,
+      "tags": ["mặc định", "miễn phí"]
+    },
+    {
+      "id": "avatar_fox",
+      "name": "Cáo Thông Minh",
+      "description": "Avatar hình cáo đội mũ tốt nghiệp, biểu tượng của sự thông minh và nhanh nhẹn.",
+      "item_type": "avatar",
+      "price": 80,
+      "is_default": false,
+      "avatar_image": "assets/images/avatars/fox.png",
+      "min_level": 2,
+      "tags": ["cáo", "dễ thương", "thông minh"]
+    }
+  ]
+}
